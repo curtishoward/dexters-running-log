@@ -112,6 +112,14 @@
       overflow: visible;
     }
 
+    .chart-dates {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3px;
+      font-size: 10px;
+      opacity: 0.5;
+    }
+
     .hamster-marker {
       font-size: 28px;
       line-height: 1;
@@ -144,6 +152,10 @@
       <div class="chart-title">30-day rolling pace (mi/day)</div>
       <svg id="pace-chart" viewBox="0 0 252 55"
            preserveAspectRatio="none" height="55"></svg>
+      <div class="chart-dates">
+        <span id="chart-start-date"></span>
+        <span id="chart-end-date"></span>
+      </div>
     </div>
   </div>
 
@@ -287,7 +299,8 @@
 
       // Drop the first 29 entries so the chart starts once a full 30-day
       // window is available (index 29 = the 30th day of data).
-      const trimmed = avgs.length > 29 ? avgs.slice(29) : avgs;
+      const firstIdx = avgs.length > 29 ? 29 : 0;
+      const trimmed = avgs.slice(firstIdx);
 
       const maxVal = Math.max(...trimmed);
       const minVal = 0;
@@ -320,6 +333,15 @@
                   stroke-linejoin="round" stroke-linecap="round"/>
         <circle cx="${lastX}" cy="${curY}" r="2.5" fill="#ffd04a"/>
       `;
+
+      // Date labels under the chart: first plotted day and latest day
+      const fmt = d => d.toLocaleDateString("en-US", {
+        month: "short", day: "numeric", year: "numeric"
+      });
+      document.getElementById("chart-start-date").textContent =
+        fmt(rows[firstIdx].date);
+      document.getElementById("chart-end-date").textContent =
+        fmt(rows[rows.length - 1].date);
 
       document.getElementById("chart-wrap").style.display = "";
     }
